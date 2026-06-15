@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDD Validate"
+  short_description: "Map requirements to implementation and verification evidence"
+  default_prompt: "Use $sdd-validate to verify this change against its specification and acceptance evidence."

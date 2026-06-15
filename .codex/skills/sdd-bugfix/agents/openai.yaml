@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDD Bugfix"
+  short_description: "Specify root cause, fix, invariants, and regression checks"
+  default_prompt: "Use $sdd-bugfix to investigate and specify this defect before changing code."

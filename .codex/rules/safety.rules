@@ -1,0 +1,117 @@
+# Destructive Git operations are forbidden. Use additive recovery or request a
+# human-approved, task-specific alternative.
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Preserve local work. Use a new branch, revert commit, or approved targeted restore.",
+    match = ["git reset --hard", "git reset --hard HEAD~1"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "forbidden",
+    justification = "Do not recursively delete untracked work. Inventory paths and remove only explicitly approved targets.",
+    match = ["git clean -fd", "git clean -fdx"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", "--force"],
+    decision = "forbidden",
+    justification = "Do not rewrite shared history. Use a normal push or obtain a human-approved recovery plan.",
+    match = ["git push --force", "git push --force origin main"],
+)
+
+prefix_rule(
+    pattern = ["git", "push", "--force-with-lease"],
+    decision = "prompt",
+    justification = "History rewriting requires explicit human approval and coordination.",
+    match = ["git push --force-with-lease", "git push --force-with-lease origin feature"],
+)
+
+# Git global options can move destructive or publishing subcommands away from
+# the positions matched by narrower rules. Require a safer invocation instead.
+prefix_rule(
+    pattern = ["git", "-C"],
+    decision = "forbidden",
+    justification = "Use the tool working directory instead of git -C so command policy remains inspectable.",
+    match = ["git -C repo reset --hard", "git -C repo push origin main"],
+)
+
+prefix_rule(
+    pattern = ["git", ["--git-dir", "--work-tree"]],
+    decision = "forbidden",
+    justification = "Repository redirection can bypass scoped Git policy. Run from the trusted worktree.",
+    match = ["git --git-dir .git push origin main", "git --work-tree repo status"],
+)
+
+prefix_rule(
+    pattern = ["git", ["-c", "--no-pager"]],
+    decision = "prompt",
+    justification = "Git global options require explicit review because they can shift protected subcommands.",
+    match = ["git -c credential.helper= push origin main", "git --no-pager push origin main"],
+)
+
+prefix_rule(
+    pattern = ["git", "push"],
+    decision = "prompt",
+    justification = "Publishing commits is a human integration gate.",
+    match = ["git push", "git push -u origin feature"],
+    not_match = ["git status"],
+)
+
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "prompt",
+    justification = "Merge is an explicit human gate after required checks and review.",
+    match = ["gh pr merge 42", "gh pr merge 42 --squash"],
+)
+
+prefix_rule(
+    pattern = ["gh", "release", "create"],
+    decision = "prompt",
+    justification = "Release publication requires explicit human approval.",
+    match = ["gh release create v1.0.0"],
+)
+
+prefix_rule(
+    pattern = ["gh", "repo", "edit"],
+    decision = "prompt",
+    justification = "Repository policy and metadata changes require explicit human approval.",
+    match = ["gh repo edit owner/repo --visibility public"],
+)
+
+# Shell command wrappers hide the nested command from positional prefix rules
+# on platforms where safe command splitting is unavailable.
+prefix_rule(
+    pattern = [
+        ["powershell", "powershell.exe", "pwsh", "pwsh.exe"],
+        ["-Command", "-command", "-c"],
+    ],
+    decision = "prompt",
+    justification = "Review wrapped PowerShell commands explicitly; nested destructive actions may not be split safely.",
+    match = [
+        "powershell -Command git reset --hard",
+        "pwsh -c Remove-Item -Recurse -Force .",
+    ],
+)
+
+prefix_rule(
+    pattern = [["cmd", "cmd.exe"], ["/c", "/C"]],
+    decision = "prompt",
+    justification = "Review wrapped cmd.exe commands explicitly; nested actions are opaque to prefix rules.",
+    match = ["cmd /c git reset --hard", "cmd.exe /C rmdir /s /q repo"],
+)
+
+prefix_rule(
+    pattern = ["Remove-Item"],
+    decision = "prompt",
+    justification = "Filesystem deletion requires explicit path review.",
+    match = ["Remove-Item file.txt", "Remove-Item -Recurse -Force directory"],
+)
+
+prefix_rule(
+    pattern = [["rm", "rmdir", "del", "erase"]],
+    decision = "prompt",
+    justification = "Filesystem deletion requires explicit path review.",
+    match = ["rm -rf directory", "rmdir /s /q directory", "del file.txt"],
+)

@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDD Initialize"
+  short_description: "Establish project constitution and SDD foundations"
+  default_prompt: "Use $sdd-init to establish this repository's SDD constitution and workflow."

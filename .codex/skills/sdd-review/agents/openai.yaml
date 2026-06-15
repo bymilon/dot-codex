@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDD Review"
+  short_description: "Review changes by correctness, risk, and spec alignment"
+  default_prompt: "Use $sdd-review to perform an evidence-based review against the approved specification."

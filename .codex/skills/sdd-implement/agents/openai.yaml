@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDD Implement"
+  short_description: "Implement approved tasks while keeping specs aligned"
+  default_prompt: "Use $sdd-implement to execute the next approved task group with evidence."

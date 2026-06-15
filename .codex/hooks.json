@@ -1,0 +1,29 @@
+{
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import pathlib,runpy,subprocess; r=pathlib.Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip()); runpy.run_path(str(r/'.codex/hooks/session_context.py'),run_name='__main__')\"",
+            "timeout": 15,
+            "statusMessage": "Loading SDD workspace context"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "python -c \"import pathlib,runpy,subprocess; r=pathlib.Path(subprocess.check_output(['git','rev-parse','--show-toplevel'],text=True).strip()); runpy.run_path(str(r/'.codex/hooks/stop_spec_gate.py'),run_name='__main__')\"",
+            "timeout": 30,
+            "statusMessage": "Checking SDD traceability"
+          }
+        ]
+      }
+    ]
+  }
+}

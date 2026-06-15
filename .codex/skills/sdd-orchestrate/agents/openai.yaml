@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDD Orchestrate"
+  short_description: "Coordinate isolated agent teams with human gates"
+  default_prompt: "Use $sdd-orchestrate to coordinate this SDD task across bounded agent roles."

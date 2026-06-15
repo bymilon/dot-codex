@@ -1,0 +1,4 @@
+interface:
+  display_name: "SDD Feature Spec"
+  short_description: "Create requirements, design, tasks, and validation"
+  default_prompt: "Use $sdd-spec to turn this feature into an approved implementation-ready specification."

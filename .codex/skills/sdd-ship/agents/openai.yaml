@@ -1,0 +1,7 @@
+interface:
+  display_name: "SDD Ship"
+  short_description: "Prepare a validated change for review, merge, and release"
+  default_prompt: "Use $sdd-ship to prepare this approved change for safe integration and release."
+
+policy:
+  allow_implicit_invocation: false
